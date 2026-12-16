@@ -1,1 +1,46 @@
-{"updatedAt":null,"nextCode":1,"products":[]}
+{
+ "updatedAt": 1797401716742,
+ "nextCode": 2,
+ "products": [
+  {
+   "id": "mxpqkmjkta2a",
+   "code": 1,
+   "createdAt": 1797401716742,
+   "name": "پافر",
+   "category": "top",
+   "photos": [
+    "images/mxpqkmjkta2a-zg286b.jpg"
+   ],
+   "sizes": {
+    "S": {
+     "qty": 5,
+     "barcode": ""
+    },
+    "M": {
+     "qty": 6,
+     "barcode": ""
+    },
+    "L": {
+     "qty": 7,
+     "barcode": ""
+    },
+    "XL": {
+     "qty": 8,
+     "barcode": ""
+    },
+    "2XL": {
+     "qty": 0,
+     "barcode": ""
+    },
+    "3XL": {
+     "qty": 0,
+     "barcode": ""
+    }
+   },
+   "price": 180000000,
+   "description": "",
+   "hidden": true,
+   "updatedAt": 1797401716742
+  }
+ ]
+}
