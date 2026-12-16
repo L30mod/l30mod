@@ -103,5 +103,17 @@
     clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("show"), ms || (action ? 5000 : 2600));
   }
 
+  // show the shop logo in the header and as the browser icon
+  document.addEventListener("DOMContentLoaded", () => {
+    const img = document.getElementById("logo");
+    if (!CFG.logo || !img) return;
+    img.onload = () => {
+      img.classList.remove("hidden");
+      const link = document.querySelector("link[rel=icon]") || document.head.appendChild(document.createElement("link"));
+      link.rel = "icon"; link.href = CFG.logo;
+    };
+    img.src = CFG.logo;
+  });
+
   window.L30 = { CFG, L, CATS, catOf, catLabel, sizesFor, qtyOf, totalQty, esc, codeOf, thumbOf, normDigits, toast };
 })();

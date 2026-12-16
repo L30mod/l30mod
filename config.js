@@ -2,6 +2,7 @@
 window.L30_CONFIG = {
   shopName: "L30 Mod",
   instagram: "l30mod",          // Instagram username (without @)
+  logo: "logo.webp",            // shop logo shown in the header (round); leave "" for none
   currency: { fa: "تومان", en: "Toman" },
   defaultLang: "fa",            // "fa" (Persian) or "en"
 
