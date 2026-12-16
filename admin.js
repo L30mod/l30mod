@@ -215,7 +215,8 @@
     $("eCat").value = p ? p.category : (cat !== "all" ? cat : CATS[0].id);
     lastCat = $("eCat").value;
     $("newCat").classList.add("hidden");
-    $("ePrice").value = p && p.price ? p.price : "";
+    $("ePrice").value = p && p.price ? Number(p.price).toLocaleString("en-US") : "";
+    priceHint();
     $("eDesc").value = p ? p.description || "" : "";
     $("eHidden").checked = !!(p && p.hidden);
     $("eDel").classList.toggle("hidden", !p);
@@ -273,6 +274,22 @@
     $("eCat").innerHTML = CATS.map(c => `<option value="${esc(c.id)}">${esc(catLabel(c.id))}</option>`).join("")
       + `<option value="__new">${esc(L.t("newCat"))}</option>`;
   }
+  // show commas while typing the price, plus the amount in words (e.g. 18 million)
+  function priceHint() {
+    const n = parseInt(normDigits($("ePrice").value).replace(/[^\d]/g, ""), 10) || 0;
+    let words = "";
+    if (n >= 1e9) words = L.num(+(n / 1e9).toFixed(3)) + " " + L.t("billion");
+    else if (n >= 1e6) words = L.num(+(n / 1e6).toFixed(3)) + " " + L.t("million");
+    else if (n >= 1e3) words = L.num(+(n / 1e3).toFixed(3)) + " " + L.t("thousand");
+    $("priceHint").textContent = n ? (words ? words + " " + CFG.currency[L.lang] : L.price(n)) : "";
+  }
+  $("ePrice").oninput = () => {
+    const el = $("ePrice");
+    const digits = normDigits(el.value).replace(/[^\d]/g, "").replace(/^0+(?=\d)/, "");
+    el.value = digits ? Number(digits).toLocaleString("en-US") : "";
+    priceHint();
+  };
+
   $("eCat").onchange = () => {
     if ($("eCat").value === "__new") {
       $("eCat").value = lastCat;

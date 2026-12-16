@@ -128,3 +128,4 @@ table.st td.q{width:92px}
 header.top .chip.on{background:#fff;color:var(--acc)}
 .newcat{background:#f8f3e8;border:1.5px solid var(--gold);border-radius:14px;padding:12px;margin:-4px 0 14px}
 .hint{margin:10px 2px 0;font-size:13px;line-height:1.6;color:var(--acc);background:#f8f3e8;border:1px solid #ecdcb8;border-radius:12px;padding:9px 12px}
+.pricehint{display:block;margin-top:5px;font-size:12px;font-weight:700;color:#8a6a2c;min-height:1em}
