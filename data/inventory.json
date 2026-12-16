@@ -1,5 +1,5 @@
 {
- "updatedAt": 1797401751728,
+ "updatedAt": 1797402950214,
  "nextCode": 2,
  "products": [
   {
@@ -25,7 +25,7 @@
      "barcode": ""
     },
     "XL": {
-     "qty": 8,
+     "qty": 7,
      "barcode": ""
     },
     "2XL": {
@@ -40,7 +40,7 @@
    "price": 180000000,
    "description": "",
    "hidden": false,
-   "updatedAt": 1797401751728
+   "updatedAt": 1797402950214
   }
  ]
 }
