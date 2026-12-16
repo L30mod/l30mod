@@ -1,5 +1,5 @@
 {
- "updatedAt": 1797401716742,
+ "updatedAt": 1797401751728,
  "nextCode": 2,
  "products": [
   {
@@ -39,8 +39,8 @@
    },
    "price": 180000000,
    "description": "",
-   "hidden": true,
-   "updatedAt": 1797401716742
+   "hidden": false,
+   "updatedAt": 1797401751728
   }
  ]
 }
