@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Inventory · L30 Mod</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f6f4f1">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<section id="loginView" class="hidden">
+  <div class="login">
+    <h2 style="margin-top:0" id="loginTitle">L30 Mod</h2>
+    <label class="f"><span data-i18n="token"></span>
+      <input class="in" id="tokenIn" type="password" autocomplete="off" dir="ltr" placeholder="github_pat_…"></label>
+    <button class="btn primary big" id="loginBtn" style="width:100%" data-i18n="login"></button>
+    <p class="muted" id="loginErr"></p>
+    <button class="btn" id="loginLang">English</button>
+  </div>
+</section>
+
+<section id="appView" class="hidden">
+  <header class="top">
+    <div class="bar">
+      <div class="brand"><span id="shop">L30 Mod</span><small data-i18n="inventory"></small></div>
+      <button class="btn" id="langBtn">EN</button>
+      <a class="btn" href="./" target="_blank" data-i18n="viewCatalog"></a>
+    </div>
+  </header>
+  <main>
+    <div class="banner hidden" id="demoBanner" data-i18n="demo"></div>
+    <div class="row" style="margin-bottom:8px">
+      <button class="btn primary big" id="scanBtn" style="flex:1">▦ <span data-i18n="scan"></span></button>
+      <button class="btn big" id="addBtn" style="flex:1">＋ <span data-i18n="add"></span></button>
+    </div>
+    <input class="search" id="q" type="search" data-i18n-ph="search" autocomplete="off">
+    <div class="filters" id="cats"></div>
+    <div class="row" style="justify-content:space-between;margin-bottom:8px">
+      <span class="status" id="summary"></span><span class="status" id="syncState"></span>
+    </div>
+    <div class="list" id="list"></div>
+    <div class="empty hidden" id="empty"></div>
+    <p style="text-align:center;margin-top:30px"><button class="btn" id="logoutBtn" data-i18n="logout"></button></p>
+  </main>
+</section>
+
+<!-- Add / edit item -->
+<div class="modal hidden" id="editM">
+  <div class="sheet">
+    <div class="sheet-h"><h3 id="eTitle"></h3><button class="icon" data-close="editM">✕</button></div>
+    <div class="sheet-b">
+      <label class="f"><span data-i18n="photos"></span>
+        <div class="thumbs" id="eThumbs"></div>
+        <input id="eFiles" type="file" accept="image/*" multiple class="hidden">
+      </label>
+      <label class="f"><span data-i18n="name"></span><input class="in" id="eName"></label>
+      <div class="row">
+        <label class="f" style="flex:1"><span data-i18n="category"></span>
+          <select class="in" id="eCat"><option value="top" data-i18n="tops"></option><option value="pants" data-i18n="pants"></option></select></label>
+        <label class="f" style="flex:1"><span><span data-i18n="price"></span> (<span id="cur"></span>)</span>
+          <input class="in" id="ePrice" inputmode="numeric" dir="ltr"></label>
+      </div>
+      <label class="f"><span data-i18n="description"></span><textarea class="in" id="eDesc" rows="2"></textarea></label>
+      <table class="st">
+        <thead><tr><th data-i18n="size"></th><th data-i18n="qty"></th><th data-i18n="barcode"></th></tr></thead>
+        <tbody id="eSizes"></tbody>
+      </table>
+      <label class="row" style="margin:14px 0"><input type="checkbox" id="eHidden"> <span data-i18n="hidden"></span></label>
+      <div class="row">
+        <button class="btn primary big" id="eSave" style="flex:1" data-i18n="save"></button>
+        <button class="btn danger big" id="eDel" data-i18n="del"></button>
+      </div>
+      <p class="status" id="eStatus"></p>
+    </div>
+  </div>
+</div>
+
+<!-- Scanner -->
+<div class="modal hidden" id="scanM">
+  <div class="sheet">
+    <div class="sheet-h"><h3 data-i18n="scan"></h3><button class="icon" data-close="scanM">✕</button></div>
+    <div class="sheet-b">
+      <div class="video" id="vidBox"><video id="vid" playsinline muted></video><div class="aim"></div></div>
+      <p class="muted" id="scanMsg" data-i18n="scanHint"></p>
+      <div class="row">
+        <input class="in" id="manualCode" data-i18n-ph="typeBarcode" dir="ltr" inputmode="text" autocomplete="off">
+        <button class="btn" id="manualGo">↵</button>
+      </div>
+      <div id="scanResult"></div>
+    </div>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script src="common.js"></script>
+<script src="store.js"></script>
+<script src="scanner.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>

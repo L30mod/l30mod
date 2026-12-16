@@ -1,0 +1,88 @@
+/* Shared helpers: language, sizes, formatting */
+(function () {
+  const CFG = window.L30_CONFIG;
+
+  const STR = {
+    fa: {
+      all: "همه", tops: "بالاتنه", pants: "شلوار", top: "بالاتنه",
+      sizes: "سایزها", size: "سایز", available: "موجود", soldOut: "تمام شد",
+      left: "عدد", search: "جستجو یا بارکد…", message: "سفارش در اینستاگرام",
+      chooseSize: "سایز را انتخاب کنید", copied: "متن پیام کپی شد. در دایرکت پیست کنید.",
+      orderText: "سلام، این محصول را می‌خواهم", noItems: "محصولی پیدا نشد",
+      loading: "در حال بارگذاری…", loadError: "بارگذاری نشد. دوباره تلاش کنید.",
+      inStockOnly: "فقط موجودها", code: "کد", close: "بستن", updated: "به‌روزرسانی",
+      // admin
+      inventory: "انبار", add: "افزودن", scan: "اسکن", edit: "ویرایش", save: "ذخیره",
+      cancel: "انصراف", del: "حذف", name: "نام", category: "دسته", price: "قیمت",
+      description: "توضیحات", photos: "عکس‌ها", addPhotos: "افزودن عکس", qty: "تعداد",
+      barcode: "بارکد", hidden: "در کاتالوگ نشان نده", total: "مجموع",
+      sold: "فروش −۱", received: "ورود +۱", scanHint: "دوربین را روی بارکد بگیرید",
+      notFound: "این بارکد ثبت نشده", typeBarcode: "بارکد را تایپ کنید",
+      saving: "در حال ذخیره…", saved: "ذخیره شد", saveError: "ذخیره نشد",
+      confirmDelete: "این محصول حذف شود؟", login: "ورود", token: "کلید دسترسی GitHub",
+      logout: "خروج", demo: "حالت آزمایشی: اطلاعات فقط روی همین گوشی ذخیره می‌شود",
+      viewCatalog: "دیدن کاتالوگ", nameRequired: "نام را وارد کنید",
+      badToken: "کلید درست نیست یا دسترسی نوشتن ندارد", useBarcode: "این بارکد برای",
+      assign: "ثبت بارکد", lowStock: "کم‌موجود", pending: "تغییرات در صف ذخیره",
+      catalogNote: "کاتالوگ عمومی معمولاً ظرف ۱ تا ۲ دقیقه به‌روز می‌شود"
+    },
+    en: {
+      all: "All", tops: "Tops", pants: "Pants", top: "Top",
+      sizes: "Sizes", size: "Size", available: "Available", soldOut: "Sold out",
+      left: "left", search: "Search or barcode…", message: "Order on Instagram",
+      chooseSize: "Choose a size", copied: "Message copied. Paste it in the chat.",
+      orderText: "Hi, I'd like this item", noItems: "No items found",
+      loading: "Loading…", loadError: "Couldn't load. Please try again.",
+      inStockOnly: "In stock only", code: "Code", close: "Close", updated: "Updated",
+      inventory: "Inventory", add: "Add", scan: "Scan", edit: "Edit", save: "Save",
+      cancel: "Cancel", del: "Delete", name: "Name", category: "Category", price: "Price",
+      description: "Description", photos: "Photos", addPhotos: "Add photos", qty: "Qty",
+      barcode: "Barcode", hidden: "Hide from catalog", total: "Total",
+      sold: "Sold −1", received: "Received +1", scanHint: "Point the camera at a barcode",
+      notFound: "This barcode isn't registered", typeBarcode: "Type a barcode",
+      saving: "Saving…", saved: "Saved", saveError: "Save failed",
+      confirmDelete: "Delete this item?", login: "Sign in", token: "GitHub access token",
+      logout: "Sign out", demo: "Demo mode: data is saved on this phone only",
+      viewCatalog: "View catalog", nameRequired: "Enter a name",
+      badToken: "Token is wrong or can't write to the repository", useBarcode: "Use this barcode for",
+      assign: "Assign barcode", lowStock: "Low stock", pending: "Changes waiting to save",
+      catalogNote: "The public catalog usually updates within 1–2 minutes"
+    }
+  };
+
+  const L = {
+    get lang() { return localStorage.getItem("l30_lang") || CFG.defaultLang || "fa"; },
+    set lang(v) { localStorage.setItem("l30_lang", v); },
+    t(k) { return (STR[L.lang] && STR[L.lang][k]) || STR.en[k] || k; },
+    apply() {
+      document.documentElement.lang = L.lang;
+      document.documentElement.dir = L.lang === "fa" ? "rtl" : "ltr";
+      document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = L.t(el.dataset.i18n); });
+      document.querySelectorAll("[data-i18n-ph]").forEach(el => { el.placeholder = L.t(el.dataset.i18nPh); });
+    },
+    toggle() { L.lang = L.lang === "fa" ? "en" : "fa"; L.apply(); },
+    num(n) { return Number(n || 0).toLocaleString(L.lang === "fa" ? "fa-IR" : "en-US"); },
+    price(n) { return n ? L.num(n) + " " + CFG.currency[L.lang] : ""; }
+  };
+
+  function sizesFor(cat) { return cat === "pants" ? CFG.pantsSizes : CFG.topSizes; }
+  function qtyOf(p, s) { return (p.sizes && p.sizes[s] && p.sizes[s].qty) || 0; }
+  function totalQty(p) { return sizesFor(p.category).reduce((a, s) => a + qtyOf(p, s), 0); }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+  function codeOf(p) { return "L30-" + String(p.code || 0).padStart(4, "0"); }
+  function thumbOf(path) { return path ? path.replace(/\.jpg$/, "-t.jpg") : ""; }
+  // Convert Persian/Arabic digits typed by a keyboard into Latin digits
+  function normDigits(s) {
+    return String(s || "").replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).trim();
+  }
+  function toast(msg, ms) {
+    let el = document.getElementById("toast");
+    if (!el) { el = document.createElement("div"); el.id = "toast"; document.body.appendChild(el); }
+    el.textContent = msg; el.classList.add("show");
+    clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("show"), ms || 2600);
+  }
+
+  window.L30 = { CFG, L, sizesFor, qtyOf, totalQty, esc, codeOf, thumbOf, normDigits, toast };
+})();

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>L30 Mod</title>
+<meta name="description" content="L30 Mod — men's clothing. See what's in stock and order on Instagram.">
+<meta name="theme-color" content="#f6f4f1">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="bar">
+    <div class="brand" id="brand">L30 Mod</div>
+    <button class="btn" id="langBtn" aria-label="Language">EN</button>
+    <a class="btn ig" id="igTop" target="_blank" rel="noopener">Instagram</a>
+  </div>
+</header>
+<main>
+  <input class="search" id="q" type="search" data-i18n-ph="search" autocomplete="off">
+  <div class="filters" id="cats"></div>
+  <div class="filters" id="sizes"></div>
+  <div class="grid" id="grid"></div>
+  <div class="empty hidden" id="empty"></div>
+</main>
+
+<div class="modal hidden" id="detail">
+  <div class="sheet">
+    <div class="sheet-h"><h3 id="dName"></h3><button class="icon" id="dClose" aria-label="Close">✕</button></div>
+    <div class="gallery" id="dGal"></div>
+    <div class="sheet-b">
+      <div class="row" style="justify-content:space-between"><b id="dPrice"></b><span class="muted" id="dCode"></span></div>
+      <p id="dDesc" style="white-space:pre-line;margin:8px 0"></p>
+      <div class="muted" data-i18n="chooseSize"></div>
+      <div class="sizepick" id="dSizes"></div>
+      <a class="btn ig big" id="dMsg" style="width:100%" target="_blank" rel="noopener" data-i18n="message"></a>
+    </div>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script src="common.js"></script>
+<script src="catalog.js"></script>
+</body>
+</html>
