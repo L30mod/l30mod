@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Inventory · L30 Mod</title>
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#f6f4f1">
+<meta name="theme-color" content="#5b3df5">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -59,7 +59,7 @@
       <label class="f"><span data-i18n="name"></span><input class="in" id="eName"></label>
       <div class="row">
         <label class="f" style="flex:1"><span data-i18n="category"></span>
-          <select class="in" id="eCat"><option value="top" data-i18n="tops"></option><option value="pants" data-i18n="pants"></option></select></label>
+          <select class="in" id="eCat"></select></label>
         <label class="f" style="flex:1"><span><span data-i18n="price"></span> (<span id="cur"></span>)</span>
           <input class="in" id="ePrice" inputmode="numeric" dir="ltr"></label>
       </div>
@@ -74,6 +74,18 @@
         <button class="btn danger big" id="eDel" data-i18n="del"></button>
       </div>
       <p class="status" id="eStatus"></p>
+    </div>
+  </div>
+</div>
+
+<!-- Sell -->
+<div class="modal hidden" id="sellM">
+  <div class="sheet">
+    <div class="sheet-h"><h3 data-i18n="sellTitle"></h3><button class="icon" data-close="sellM">✕</button></div>
+    <div class="sheet-b">
+      <div class="row" id="sellHead"></div>
+      <p class="muted" data-i18n="sellHint"></p>
+      <div class="sellgrid" id="sellSizes"></div>
     </div>
   </div>
 </div>

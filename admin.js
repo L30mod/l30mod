@@ -1,6 +1,6 @@
 /* Owner page: manage items, photos, sizes, barcodes, stock */
 (function () {
-  const { CFG, L, sizesFor, qtyOf, esc, codeOf, thumbOf, normDigits, toast } = window.L30;
+  const { CFG, L, CATS, catLabel, sizesFor, qtyOf, esc, codeOf, thumbOf, normDigits, toast } = window.L30;
   const { GitHubStore, LocalStore } = window.L30Store;
   const Scanner = window.L30Scanner;
   const DEMO = !CFG.github.owner;
@@ -111,8 +111,9 @@
 
   /* ---------- list ---------- */
   function render() {
-    const cats = [["all", "all"], ["top", "tops"], ["pants", "pants"]];
-    $("cats").innerHTML = cats.map(([k, l]) => `<button class="chip ${cat === k ? "on" : ""}" data-c="${k}">${esc(L.t(l))}</button>`).join("");
+    const used = CATS.filter(c => data.products.some(p => p.category === c.id));
+    $("cats").innerHTML = `<button class="chip ${cat === "all" ? "on" : ""}" data-c="all">${esc(L.t("all"))}</button>` +
+      used.map(c => `<button class="chip ${cat === c.id ? "on" : ""}" data-c="${esc(c.id)}">${esc(catLabel(c.id))}</button>`).join("");
     const q = normDigits(query).toLowerCase();
     const list = data.products.filter(p => (cat === "all" || p.category === cat) && (!q ||
       (p.name || "").toLowerCase().includes(q) || codeOf(p).toLowerCase().includes(q) ||
@@ -129,9 +130,10 @@
       return `<div class="item">
         ${ph ? imgTag(thumbOf(ph), 'loading="lazy"') : `<div class="noimg"></div>`}
         <div class="body">
-          <div class="t"><b>${esc(p.name)}</b><button class="btn" data-edit="${esc(p.id)}" style="padding:4px 10px">${esc(L.t("edit"))}</button></div>
-          <div class="status">${esc(codeOf(p))} · ${esc(L.t(p.category === "pants" ? "pants" : "tops"))} · ${esc(L.t("total"))}: ${L.num(total(p))}${p.price ? " · " + esc(L.price(p.price)) : ""}${p.hidden ? " · 🚫" : ""}</div>
+          <div class="t"><b>${esc(p.name)}</b></div>
+          <div class="status">${esc(codeOf(p))} · ${esc(catLabel(p.category))} · ${esc(L.t("total"))}: ${L.num(total(p))}${p.price ? " · " + esc(L.price(p.price)) : ""}${p.hidden ? " · 🚫" : ""}</div>
           <div class="qrow">${chips}</div>
+          <div class="acts"><button class="btn sell" data-sell="${esc(p.id)}" ${total(p) ? "" : "disabled"}>🛍 ${esc(L.t("sell"))}</button><button class="btn" data-edit="${esc(p.id)}">✎ ${esc(L.t("edit"))}</button></div>
         </div></div>`;
     }).join("");
     $("empty").textContent = L.t("noItems");
@@ -150,6 +152,8 @@
     if (b) return changeQty(b.dataset.id, b.dataset.s, Number(b.dataset.d));
     const ed = e.target.closest("[data-edit]");
     if (ed) openEdit(ed.dataset.edit);
+    const sl = e.target.closest("[data-sell]");
+    if (sl) openSell(sl.dataset.sell);
   };
   $("addBtn").onclick = () => openEdit(null);
   $("scanBtn").onclick = () => openScan();
@@ -176,7 +180,8 @@
     if (p) sizesFor(p.category).forEach(s => { ed.sizes[s] = ed.sizes[s] || { qty: 0, barcode: "" }; ed.sizes[s].qty = qty(p, s); });
     $("eTitle").textContent = p ? L.t("edit") + " · " + codeOf(p) : L.t("add");
     $("eName").value = p ? p.name : "";
-    $("eCat").value = p ? p.category : (cat === "pants" ? "pants" : "top");
+    $("eCat").innerHTML = CATS.map(c => `<option value="${esc(c.id)}">${esc(catLabel(c.id))}</option>`).join("");
+    $("eCat").value = p ? p.category : (cat !== "all" ? cat : CATS[0].id);
     $("ePrice").value = p && p.price ? p.price : "";
     $("eDesc").value = p ? p.description || "" : "";
     $("eHidden").checked = !!(p && p.hidden);
@@ -307,6 +312,37 @@
     });
   }
 
+  /* ---------- sell: tap a size to take one off ---------- */
+  let sellId = null;
+  function openSell(id) {
+    sellId = id;
+    renderSell();
+    openModal("sellM");
+  }
+  function renderSell() {
+    const p = data.products.find(x => x.id === sellId);
+    if (!p) return;
+    const ph = p.photos && p.photos[0];
+    $("sellHead").innerHTML = `${ph ? imgTag(thumbOf(ph), 'style="width:56px;height:70px;object-fit:cover;border-radius:10px"') : ""}
+      <div><b>${esc(p.name)}</b><div class="status">${esc(codeOf(p))} · ${esc(catLabel(p.category))}</div></div>`;
+    $("sellSizes").innerHTML = sizesFor(p.category).map(s => {
+      const n = qty(p, s);
+      return `<button data-s="${esc(s)}" ${n ? "" : "disabled"}><b>${esc(s)}</b><small>${L.num(n)}</small></button>`;
+    }).join("");
+  }
+  function sellOne(id, s) {
+    const p = data.products.find(x => x.id === id);
+    if (!p || !changeQty(id, s, -1)) { toast(L.t("soldOut")); return false; }
+    toast(L.t("soldOne") + " · " + p.name + " · " + L.t("size") + " " + s + " · " + L.t("available") + ": " + L.num(qty(p, s)), 6000,
+      { label: L.t("undo"), fn: () => { changeQty(id, s, 1); if (!$("sellM").classList.contains("hidden")) renderSell(); } });
+    return true;
+  }
+  $("sellSizes").onclick = e => {
+    const b = e.target.closest("[data-s]");
+    if (!b || b.disabled) return;
+    if (sellOne(sellId, b.dataset.s)) closeModal("sellM");
+  };
+
   /* ---------- scanning ---------- */
   let captureCb = null;
 
@@ -357,10 +393,13 @@
   $("scanResult").onclick = e => {
     const b = e.target.closest("[data-act]");
     if (b) {
-      const ok = changeQty(b.dataset.id, b.dataset.s, Number(b.dataset.act));
-      const p = data.products.find(x => x.id === b.dataset.id);
-      if (!ok) { toast(L.t("soldOut")); return; }
-      toast(p.name + " · " + b.dataset.s + ": " + L.num(qty(p, b.dataset.s)));
+      const d = Number(b.dataset.act);
+      if (d < 0) { if (!sellOne(b.dataset.id, b.dataset.s)) return; }
+      else {
+        const p = data.products.find(x => x.id === b.dataset.id);
+        changeQty(b.dataset.id, b.dataset.s, d);
+        toast(p.name + " · " + b.dataset.s + ": " + L.num(qty(p, b.dataset.s)));
+      }
       $("scanResult").innerHTML = "";
       Scanner.resetRepeat();
       return;

@@ -1,6 +1,6 @@
 /* Public catalog page */
 (function () {
-  const { CFG, L, sizesFor, qtyOf, totalQty, esc, codeOf, thumbOf, normDigits, toast } = window.L30;
+  const { CFG, L, CATS, catLabel, sizesFor, qtyOf, totalQty, esc, codeOf, thumbOf, normDigits, toast } = window.L30;
   const DEMO = !CFG.github.owner;
   const IG = "https://ig.me/m/" + encodeURIComponent(CFG.instagram);
   const $ = id => document.getElementById(id);
@@ -35,11 +35,12 @@
   function showEmpty(msg) { $("empty").textContent = msg; $("empty").classList.toggle("hidden", !msg); }
 
   function renderFilters() {
-    const cats = [["all", "all"], ["top", "tops"], ["pants", "pants"]];
-    $("cats").innerHTML = cats.map(([k, lbl]) => `<button class="chip ${cat === k ? "on" : ""}" data-c="${k}">${esc(L.t(lbl))}</button>`).join("");
-    const list = cat === "pants" ? CFG.pantsSizes : cat === "top" ? CFG.topSizes : [];
+    const used = CATS.filter(c => products.some(p => p.category === c.id));
+    $("cats").innerHTML = `<button class="chip ${cat === "all" ? "on" : ""}" data-c="all">${esc(L.t("all"))}</button>` +
+      used.map(c => `<button class="chip ${cat === c.id ? "on" : ""}" data-c="${esc(c.id)}">${esc(catLabel(c.id))}</button>`).join("");
+    const list = cat === "all" ? [] : sizesFor(cat);
     $("sizes").innerHTML = list.map(s => `<button class="chip ${size === s ? "on" : ""}" data-s="${esc(s)}" dir="ltr">${esc(s)}</button>`).join("");
-    $("sizes").classList.toggle("hidden", !list.length);
+    $("sizes").classList.toggle("hidden", list.length < 2);
   }
 
   function render() {
@@ -61,8 +62,8 @@
       const ph = p.photos && p.photos[0];
       return `<div class="card ${tot ? "" : "out"}" data-id="${esc(p.id)}">
         <div class="ph">${ph ? `<img loading="lazy" decoding="async" alt="" src="${esc(imgSrc(thumbOf(ph)) || imgSrc(ph))}">` : ""}
-          ${tot ? "" : `<span class="badge">${esc(L.t("soldOut"))}</span>`}</div>
-        <div class="info"><div class="nm">${esc(p.name)}</div>
+          ${tot ? (Date.now() - (p.createdAt || 0) < 14 * 864e5 ? `<span class="badge new">${esc(L.t("newIn"))}</span>` : "") : `<span class="badge">${esc(L.t("soldOut"))}</span>`}</div>
+        <div class="info"><div class="ct">${esc(catLabel(p.category))}</div><div class="nm">${esc(p.name)}</div>
           ${p.price ? `<div class="pr">${esc(L.price(p.price))}</div>` : ""}
           <div class="sz">${sz}</div></div></div>`;
     }).join("");
@@ -123,7 +124,7 @@
 
   function setLangBtn() { $("langBtn").textContent = L.lang === "fa" ? "EN" : "فا"; }
 
-  $("brand").textContent = CFG.shopName;
+  $("brand").innerHTML = esc(CFG.shopName) + `<small data-i18n="tagline">${esc(L.t("tagline"))}</small>`;
   document.title = CFG.shopName;
   $("igTop").href = "https://instagram.com/" + encodeURIComponent(CFG.instagram);
   $("dMsg").href = IG;

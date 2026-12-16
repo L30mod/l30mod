@@ -24,7 +24,9 @@
       viewCatalog: "دیدن کاتالوگ", nameRequired: "نام را وارد کنید",
       badToken: "کلید درست نیست یا دسترسی نوشتن ندارد", useBarcode: "این بارکد برای",
       assign: "ثبت بارکد", lowStock: "کم‌موجود", pending: "تغییرات در صف ذخیره",
-      catalogNote: "کاتالوگ عمومی معمولاً ظرف ۱ تا ۲ دقیقه به‌روز می‌شود"
+      catalogNote: "کاتالوگ عمومی معمولاً ظرف ۱ تا ۲ دقیقه به‌روز می‌شود",
+      sell: "فروش", sellTitle: "کدام سایز فروخته شد؟", soldOne: "۱ عدد فروخته شد", undo: "برگشت",
+      sellHint: "روی سایز بزنید تا یک عدد کم شود", tagline: "پوشاک مردانه · موجودی لحظه‌ای", newIn: "جدید"
     },
     en: {
       all: "All", tops: "Tops", pants: "Pants", top: "Top",
@@ -46,7 +48,9 @@
       viewCatalog: "View catalog", nameRequired: "Enter a name",
       badToken: "Token is wrong or can't write to the repository", useBarcode: "Use this barcode for",
       assign: "Assign barcode", lowStock: "Low stock", pending: "Changes waiting to save",
-      catalogNote: "The public catalog usually updates within 1–2 minutes"
+      catalogNote: "The public catalog usually updates within 1–2 minutes",
+      sell: "Sell", sellTitle: "Which size was sold?", soldOne: "Sold 1", undo: "Undo",
+      sellHint: "Tap a size to take one off the count", tagline: "Menswear · live stock", newIn: "New"
     }
   };
 
@@ -65,7 +69,13 @@
     price(n) { return n ? L.num(n) + " " + CFG.currency[L.lang] : ""; }
   };
 
-  function sizesFor(cat) { return cat === "pants" ? CFG.pantsSizes : CFG.topSizes; }
+  const CATS = CFG.categories || [{ id: "top", fa: "بالاتنه", en: "Tops", sizes: "top" }, { id: "pants", fa: "شلوار", en: "Pants", sizes: "pants" }];
+  function catOf(id) { return CATS.find(c => c.id === id) || { id, fa: id, en: id, sizes: "top" }; }
+  function catLabel(id) { const c = catOf(id); return c[L.lang] || c.en; }
+  function sizesFor(cat) {
+    const t = catOf(cat).sizes;
+    return t === "pants" ? CFG.pantsSizes : t === "one" ? (CFG.oneSize || ["Free"]) : CFG.topSizes;
+  }
   function qtyOf(p, s) { return (p.sizes && p.sizes[s] && p.sizes[s].qty) || 0; }
   function totalQty(p) { return sizesFor(p.category).reduce((a, s) => a + qtyOf(p, s), 0); }
   function esc(s) {
@@ -77,12 +87,21 @@
   function normDigits(s) {
     return String(s || "").replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).trim();
   }
-  function toast(msg, ms) {
+  // toast(message, ms, {label, fn}) — optional action button such as Undo
+  function toast(msg, ms, action) {
     let el = document.getElementById("toast");
     if (!el) { el = document.createElement("div"); el.id = "toast"; document.body.appendChild(el); }
-    el.textContent = msg; el.classList.add("show");
-    clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("show"), ms || 2600);
+    el.innerHTML = "";
+    const span = document.createElement("span"); span.textContent = msg; el.appendChild(span);
+    if (action) {
+      const b = document.createElement("button"); b.textContent = action.label;
+      b.onclick = () => { el.classList.remove("show"); action.fn(); };
+      el.appendChild(b);
+    }
+    el.classList.toggle("act", !!action);
+    el.classList.add("show");
+    clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("show"), ms || (action ? 5000 : 2600));
   }
 
-  window.L30 = { CFG, L, sizesFor, qtyOf, totalQty, esc, codeOf, thumbOf, normDigits, toast };
+  window.L30 = { CFG, L, CATS, catOf, catLabel, sizesFor, qtyOf, totalQty, esc, codeOf, thumbOf, normDigits, toast };
 })();
