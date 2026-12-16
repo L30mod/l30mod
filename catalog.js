@@ -86,7 +86,6 @@
     $("dGal").scrollLeft = 0;
     $("dDots").innerHTML = photos.length > 1 ? photos.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("") : "";
     renderSizes();
-    prepShare();
     $("detail").classList.remove("hidden");
     document.body.style.overflow = "hidden";
     history.pushState({ d: 1 }, "", "#" + encodeURIComponent(codeOf(current)));
@@ -129,26 +128,6 @@
     // Instagram DMs can't be pre-filled, so copy the order text for the customer to paste.
     const txt = orderMessage();
     if (navigator.clipboard) navigator.clipboard.writeText(txt).then(() => toast(L.t("copied"), 5000)).catch(() => {});
-  };
-  // Phones that can share files: send the item photo itself through the share sheet (Instagram → Chats)
-  let shareFile = null;
-  async function prepShare() {
-    shareFile = null; $("dShare").classList.add("hidden");
-    const ph = current && current.photos && current.photos[0];
-    if (!ph || DEMO || !navigator.canShare) return;
-    try {
-      const want = current.id;
-      const blob = await (await fetch(ph)).blob();
-      const f = new File([blob], codeOf(current) + ".jpg", { type: "image/jpeg" });
-      if (current && current.id === want && navigator.canShare({ files: [f] })) { shareFile = f; $("dShare").classList.remove("hidden"); }
-    } catch (e) {}
-  }
-  $("dShare").onclick = async () => {
-    if (!shareFile) return;
-    const txt = orderMessage();
-    try { if (navigator.clipboard) await navigator.clipboard.writeText(txt); } catch (e) {}
-    toast(L.t("shareHint"), 6000);
-    try { await navigator.share({ files: [shareFile], text: txt }); } catch (e) {}
   };
   window.addEventListener("popstate", () => { if (!$("detail").classList.contains("hidden")) close(true); });
   $("langBtn").onclick = () => { L.toggle(); setLangBtn(); render(); if (current && !$("detail").classList.contains("hidden")) open(current.id); };
