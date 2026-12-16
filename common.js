@@ -7,8 +7,9 @@
       all: "همه", tops: "بالاتنه", pants: "شلوار", top: "بالاتنه",
       sizes: "سایزها", size: "سایز", available: "موجود", soldOut: "تمام شد",
       left: "عدد", search: "جستجو یا بارکد…", message: "سفارش در اینستاگرام",
-      chooseSize: "سایز را انتخاب کنید", copied: "متن پیام کپی شد. در دایرکت پیست کنید.",
-      orderText: "سلام، این محصول را می‌خواهم", noItems: "محصولی پیدا نشد",
+      chooseSize: "سایز را انتخاب کنید", copied: "متن سفارش با لینک محصول کپی شد. در دایرکت پیست کنید؛ عکس محصول نمایش داده می‌شود.",
+      orderText: "سلام، این محصول را می‌خواهم", link: "لینک",
+      sharePhoto: "ارسال عکس محصول در اینستاگرام", shareHint: "اینستاگرام ← Chats ← l30mod را انتخاب کنید. متن سفارش هم کپی شد.", noItems: "محصولی پیدا نشد",
       loading: "در حال بارگذاری…", loadError: "بارگذاری نشد. دوباره تلاش کنید.",
       inStockOnly: "فقط موجودها", code: "کد", close: "بستن", updated: "به‌روزرسانی",
       // admin
@@ -35,8 +36,9 @@
       all: "All", tops: "Tops", pants: "Pants", top: "Top",
       sizes: "Sizes", size: "Size", available: "Available", soldOut: "Sold out",
       left: "left", search: "Search or barcode…", message: "Order on Instagram",
-      chooseSize: "Choose a size", copied: "Message copied. Paste it in the chat.",
-      orderText: "Hi, I'd like this item", noItems: "No items found",
+      chooseSize: "Choose a size", copied: "Order text with the item link is copied. Paste it in the chat and the item photo will show.",
+      orderText: "Hi, I'd like this item", link: "Link",
+      sharePhoto: "Send the photo on Instagram", shareHint: "Choose Instagram → Chats → l30mod. The order text is copied too.", noItems: "No items found",
       loading: "Loading…", loadError: "Couldn't load. Please try again.",
       inStockOnly: "In stock only", code: "Code", close: "Close", updated: "Updated",
       inventory: "Inventory", add: "Add", scan: "Scan", edit: "Edit", save: "Save",
@@ -123,5 +125,34 @@
     img.src = CFG.logo;
   });
 
-  window.L30 = { CFG, L, CATS, setCustomCats, catOf, catLabel, sizesFor, qtyOf, totalQty, esc, codeOf, thumbOf, normDigits, toast };
+  // Small page per item (p/L30-0012.html). When a customer pastes this link in an
+  // Instagram DM, Instagram shows a preview card with the item's photo.
+  function itemPagePath(p) { return "p/" + codeOf(p) + ".html"; }
+  function itemPageHtml(p, base) {
+    const code = codeOf(p), photo = p.photos && p.photos[0];
+    const cat = catOf(p.category), title = p.name + " — " + CFG.shopName;
+    const desc = [cat.fa, p.price ? Number(p.price).toLocaleString("fa-IR") + " " + CFG.currency.fa : "", code].filter(Boolean).join(" · ");
+    const back = "../#" + code;
+    return `<!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${esc(title)}</title>
+<meta property="og:site_name" content="${esc(CFG.shopName)}">
+<meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(desc)}">
+<meta property="og:type" content="product">
+<meta property="og:url" content="${esc(base + itemPagePath(p))}">
+${photo ? `<meta property="og:image" content="${esc(base + photo)}">
+<meta property="og:image:type" content="image/jpeg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="${esc(base + photo)}">` : ""}
+<meta http-equiv="refresh" content="0;url=${esc(back)}">
+<script>location.replace(${JSON.stringify(back)})</script>
+</head><body style="font-family:sans-serif;text-align:center;padding:40px">
+${photo ? `<img src="../${esc(photo)}" alt="" style="max-width:280px;border-radius:12px">` : ""}
+<p><a href="${esc(back)}">${esc(p.name)} (${esc(code)})</a></p>
+</body></html>
+`;
+  }
+
+  window.L30 = { itemPagePath, itemPageHtml, CFG, L, CATS, setCustomCats, catOf, catLabel, sizesFor, qtyOf, totalQty, esc, codeOf, thumbOf, normDigits, toast };
 })();

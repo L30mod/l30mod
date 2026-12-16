@@ -75,6 +75,13 @@
     async putImage(path, base64) {
       await this.api("/contents/" + path, { method: "PUT", body: JSON.stringify({ message: "Add photo " + path, content: base64, branch: this.branch }) });
     }
+    async putText(path, text, message) {
+      let sha;
+      try { sha = (await this.api("/contents/" + path + "?ref=" + this.branch)).sha; } catch (e) { if (e.status !== 404) throw e; }
+      const body = { message, content: b64encodeUtf8(text), branch: this.branch };
+      if (sha) body.sha = sha;
+      await this.api("/contents/" + path, { method: "PUT", body: JSON.stringify(body) });
+    }
     async deleteFile(path) {
       try {
         const f = await this.api("/contents/" + path + "?ref=" + this.branch);
@@ -101,6 +108,7 @@
       try { localStorage.setItem("l30_demo_img:" + path, "data:image/jpeg;base64," + base64); }
       catch (e) { throw new Error("Demo storage full"); }
     }
+    async putText() {}
     async deleteFile(path) { localStorage.removeItem("l30_demo_img:" + path); }
     imageUrl(path) { return localStorage.getItem("l30_demo_img:" + path) || ""; }
     fallbackUrl() { return ""; }

@@ -1,6 +1,6 @@
 /* Owner page: manage items, photos, sizes, barcodes, stock */
 (function () {
-  const { CFG, L, CATS, setCustomCats, catLabel, sizesFor, qtyOf, esc, codeOf, thumbOf, normDigits, toast } = window.L30;
+  const { itemPagePath, itemPageHtml, CFG, L, CATS, setCustomCats, catLabel, sizesFor, qtyOf, esc, codeOf, thumbOf, normDigits, toast } = window.L30;
   const { GitHubStore, LocalStore } = window.L30Store;
   const Scanner = window.L30Scanner;
   const DEMO = !CFG.github.owner;
@@ -350,6 +350,8 @@
         Object.assign(p, fields, { updatedAt: Date.now() });
       }, (isNew ? "Add " : "Edit ") + name);
       for (const path of ed.removed) { await store.deleteFile(path); await store.deleteFile(thumbOf(path)); }
+      const saved = data.products.find(x => x.id === id);
+      if (saved) store.putText(itemPagePath(saved), itemPageHtml(saved, siteBase()), "Item page " + itemPagePath(saved)).catch(() => {});
       closeModal("editM"); render();
       toast(L.t("saved") + (DEMO ? "" : " · " + L.t("catalogNote")), 3500);
     } catch (e) {
@@ -365,9 +367,12 @@
     try {
       data = await store.update(d => { d.products = d.products.filter(x => x.id !== ed.id); }, "Delete " + (p ? p.name : ed.id));
       for (const path of (p && p.photos) || []) { await store.deleteFile(path); await store.deleteFile(thumbOf(path)); }
+      if (p) store.deleteFile(itemPagePath(p)).catch(() => {});
       closeModal("editM"); render();
     } catch (e) { $("eStatus").textContent = L.t("saveError"); }
   };
+
+  function siteBase() { return new URL(".", location.href).href; }
 
   function resizeImage(file, max, quality) {
     return new Promise((res, rej) => {
