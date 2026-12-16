@@ -193,17 +193,23 @@
   }
 
   function renderThumbs() {
-    $("eThumbs").innerHTML = ed.photos.map((ph, i) => `<div class="th">${ph.path ? imgTag(thumbOf(ph.path)) : `<img alt="" src="${esc(ph.src)}">`}<button type="button" data-rm="${i}">✕</button></div>`).join("")
-      + `<div class="fileadd" id="addPh" title="${esc(L.t("addPhotos"))}">＋</div>`;
+    $("eThumbs").innerHTML = ed.photos.map((ph, i) => `<div class="th">${ph.path ? imgTag(thumbOf(ph.path)) : `<img alt="" src="${esc(ph.src)}">`}
+        <button type="button" class="rm" data-rm="${i}" aria-label="remove">✕</button>
+        ${i === 0 ? `<span class="cover">${esc(L.t("cover"))}</span>` : `<button type="button" class="star" data-cover="${i}" aria-label="cover">★</button>`}</div>`).join("");
+    $("phCount").textContent = L.num(ed.photos.length);
+    $("eThumbs").classList.toggle("hidden", !ed.photos.length);
   }
   $("eThumbs").onclick = e => {
     e.preventDefault();
     const rm = e.target.closest("[data-rm]");
     if (rm) { const [ph] = ed.photos.splice(Number(rm.dataset.rm), 1); if (ph.path) ed.removed.push(ph.path); renderThumbs(); return; }
-    if (e.target.closest("#addPh")) $("eFiles").click();
+    const cv = e.target.closest("[data-cover]");
+    if (cv) { const [ph] = ed.photos.splice(Number(cv.dataset.cover), 1); ed.photos.unshift(ph); renderThumbs(); }
   };
+  $("addPhBtn").onclick = () => $("eFiles").click();
   $("eFiles").onchange = async e => {
     const files = [...e.target.files]; e.target.value = "";
+    if (files.length) $("eStatus").textContent = L.t("loading");
     for (const f of files) {
       try {
         const full = await resizeImage(f, 1080, 0.78);
@@ -212,6 +218,7 @@
         renderThumbs();
       } catch (err) { toast("Photo error"); }
     }
+    $("eStatus").textContent = "";
   };
 
   function readSizeRows() {

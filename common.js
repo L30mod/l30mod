@@ -14,7 +14,7 @@
       // admin
       inventory: "انبار", add: "افزودن", scan: "اسکن", edit: "ویرایش", save: "ذخیره",
       cancel: "انصراف", del: "حذف", name: "نام", category: "دسته", price: "قیمت",
-      description: "توضیحات", photos: "عکس‌ها", addPhotos: "افزودن عکس", qty: "تعداد",
+      description: "توضیحات", photos: "عکس‌ها", addPhotos: "افزودن عکس (یک یا چند عکس)", qty: "تعداد",
       barcode: "بارکد", hidden: "در کاتالوگ نشان نده", total: "مجموع",
       sold: "فروش −۱", received: "ورود +۱", scanHint: "دوربین را روی بارکد بگیرید",
       notFound: "این بارکد ثبت نشده", typeBarcode: "بارکد را تایپ کنید",
@@ -26,7 +26,8 @@
       assign: "ثبت بارکد", lowStock: "کم‌موجود", pending: "تغییرات در صف ذخیره",
       catalogNote: "کاتالوگ عمومی معمولاً ظرف ۱ تا ۲ دقیقه به‌روز می‌شود",
       sell: "فروش", sellTitle: "کدام سایز فروخته شد؟", soldOne: "۱ عدد فروخته شد", undo: "برگشت",
-      sellHint: "روی سایز بزنید تا یک عدد کم شود", tagline: "پوشاک مردانه · موجودی لحظه‌ای", newIn: "جدید"
+      sellHint: "روی سایز بزنید تا یک عدد کم شود", cover: "عکس اصلی",
+      photoHint: "می‌توانید چند عکس را با هم انتخاب کنید. روی ★ بزنید تا عکس اصلی شود.", tagline: "پوشاک مردانه · موجودی لحظه‌ای", newIn: "جدید"
     },
     en: {
       all: "All", tops: "Tops", pants: "Pants", top: "Top",
@@ -38,7 +39,7 @@
       inStockOnly: "In stock only", code: "Code", close: "Close", updated: "Updated",
       inventory: "Inventory", add: "Add", scan: "Scan", edit: "Edit", save: "Save",
       cancel: "Cancel", del: "Delete", name: "Name", category: "Category", price: "Price",
-      description: "Description", photos: "Photos", addPhotos: "Add photos", qty: "Qty",
+      description: "Description", photos: "Photos", addPhotos: "Add photos (one or more)", qty: "Qty",
       barcode: "Barcode", hidden: "Hide from catalog", total: "Total",
       sold: "Sold −1", received: "Received +1", scanHint: "Point the camera at a barcode",
       notFound: "This barcode isn't registered", typeBarcode: "Type a barcode",
@@ -50,7 +51,8 @@
       assign: "Assign barcode", lowStock: "Low stock", pending: "Changes waiting to save",
       catalogNote: "The public catalog usually updates within 1–2 minutes",
       sell: "Sell", sellTitle: "Which size was sold?", soldOne: "Sold 1", undo: "Undo",
-      sellHint: "Tap a size to take one off the count", tagline: "Menswear · live stock", newIn: "New"
+      sellHint: "Tap a size to take one off the count", cover: "Main photo",
+      photoHint: "You can pick several photos at once. Tap ★ to make one the main photo.", tagline: "Menswear · live stock", newIn: "New"
     }
   };
 

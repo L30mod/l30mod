@@ -62,6 +62,7 @@
       const ph = p.photos && p.photos[0];
       return `<div class="card ${tot ? "" : "out"}" data-id="${esc(p.id)}">
         <div class="ph">${ph ? `<img loading="lazy" decoding="async" alt="" src="${esc(imgSrc(thumbOf(ph)) || imgSrc(ph))}">` : ""}
+          ${(p.photos || []).length > 1 ? `<span class="pcount">📷 ${L.num(p.photos.length)}</span>` : ""}
           ${tot ? (Date.now() - (p.createdAt || 0) < 14 * 864e5 ? `<span class="badge new">${esc(L.t("newIn"))}</span>` : "") : `<span class="badge">${esc(L.t("soldOut"))}</span>`}</div>
         <div class="info"><div class="ct">${esc(catLabel(p.category))}</div><div class="nm">${esc(p.name)}</div>
           ${p.price ? `<div class="pr">${esc(L.price(p.price))}</div>` : ""}
@@ -81,6 +82,8 @@
     const photos = current.photos || [];
     $("dGal").innerHTML = photos.map(p => `<img alt="" decoding="async" src="${esc(imgSrc(p))}">`).join("");
     $("dGal").classList.toggle("hidden", !photos.length);
+    $("dGal").scrollLeft = 0;
+    $("dDots").innerHTML = photos.length > 1 ? photos.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("") : "";
     renderSizes();
     $("detail").classList.remove("hidden");
     document.body.style.overflow = "hidden";
@@ -112,6 +115,10 @@
   $("q").oninput = e => { query = e.target.value; render(); };
   $("grid").onclick = e => { const c = e.target.closest(".card"); if (c) open(c.dataset.id); };
   $("dClose").onclick = () => close();
+  $("dGal").onscroll = () => {
+    const g = $("dGal"), i = Math.round(Math.abs(g.scrollLeft) / (g.clientWidth || 1));
+    [...$("dDots").children].forEach((d, k) => d.classList.toggle("on", k === i));
+  };
   $("detail").onclick = e => { if (e.target.id === "detail") close(); };
   $("dSizes").onclick = e => { const b = e.target.closest("[data-s]"); if (!b || b.disabled) return; pickedSize = b.dataset.s; renderSizes(); };
   $("dMsg").onclick = () => {
