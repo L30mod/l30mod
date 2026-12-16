@@ -5,7 +5,7 @@ Two pages, no server, free hosting on GitHub Pages (GitHub is fully available in
 - `index.html` is the **public catalog** for the Instagram bio link. Customers see photos, price, and how many are left in each size, pick a size, and tap **Order on Instagram**. That copies a ready message (item name, code, size) and opens a DM to @l30mod, where they paste it. Instagram doesn't let websites pre-fill DMs.
 - `admin.html` is the **owner page**. Add items with photos, prices, stock per size, and a barcode per size. Scan a barcode with the phone camera (or a USB/Bluetooth scanner, or type it) and tap **Sold −1** or **Received +1**. You can also tap −/+ next to each size. Scanning a tag that isn't registered lets you attach it to an item and size on the spot.
 - Persian by default with an English toggle on both pages.
-- Categories: t-shirts, long sleeves, shirts, polos, sweaters, hoodies, puffers, jackets, long pants, jeans, shorts, accessories. Tops use S–3XL, pants/jeans/shorts use 35–45, accessories are one size. Edit the list in `config.js`.
+- Categories: t-shirts, long sleeves, shirts, polos, sweaters, hoodies, puffers, jackets, long pants, jeans, shorts, accessories. Tops use S–3XL, pants/jeans/joggers/shorts use 30–38 by default (each item can switch to S–3XL letters), accessories are one size. Edit the list in `config.js`.
 - **Selling one item**: tap the green **Sell** button on the item, then tap the size (e.g. S). One is taken off and an **Undo** button appears for a few seconds. Or tap **Scan**, scan the tag, then **Sold −1**.
 
 ## One-time setup (about 15 minutes)

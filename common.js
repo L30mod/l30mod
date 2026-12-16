@@ -27,8 +27,8 @@
       assign: "ثبت بارکد", lowStock: "کم‌موجود", pending: "تغییرات در صف ذخیره",
       catalogNote: "کاتالوگ عمومی معمولاً ظرف ۱ تا ۲ دقیقه به‌روز می‌شود",
       sell: "فروش", sellTitle: "کدام سایز فروخته شد؟", soldOne: "۱ عدد فروخته شد", undo: "برگشت",
-      sellHint: "روی سایز بزنید تا یک عدد کم شود", cover: "عکس اصلی", thousand: "هزار", million: "میلیون", billion: "میلیارد", newCat: "＋ دسته جدید…", catNameFa: "نام دسته (فارسی)", catNameEn: "نام انگلیسی (اختیاری)",
-      sizeType: "نوع سایز", szTop: "S M L XL 2XL 3XL", szPants: "۳۵ تا ۴۵", szOne: "تک سایز", addCat: "افزودن دسته", copyLink: "کپی لینک ورود خودکار",
+      sellHint: "روی سایز بزنید تا یک عدد کم شود", cover: "عکس اصلی", szLetters: "حرفی S M L XL 2XL 3XL", thousand: "هزار", million: "میلیون", billion: "میلیارد", newCat: "＋ دسته جدید…", catNameFa: "نام دسته (فارسی)", catNameEn: "نام انگلیسی (اختیاری)",
+      sizeType: "نوع سایز", szTop: "S M L XL 2XL 3XL", szPants: "عددی ۳۰ تا ۳۸", szOne: "تک سایز", addCat: "افزودن دسته", copyLink: "کپی لینک ورود خودکار",
       linkCopied: "لینک ورود کپی شد. فقط برای خودتان نگه دارید؛ هر کس آن را داشته باشد می‌تواند انبار را تغییر دهد.",
       photoHint: "می‌توانید چند عکس را با هم انتخاب کنید. روی ★ بزنید تا عکس اصلی شود.", tagline: "پوشاک مردانه · موجودی لحظه‌ای", newIn: "جدید"
     },
@@ -55,8 +55,8 @@
       assign: "Assign barcode", lowStock: "Low stock", pending: "Changes waiting to save",
       catalogNote: "The public catalog usually updates within 1–2 minutes",
       sell: "Sell", sellTitle: "Which size was sold?", soldOne: "Sold 1", undo: "Undo",
-      sellHint: "Tap a size to take one off the count", cover: "Main photo", thousand: "thousand", million: "million", billion: "billion", newCat: "＋ New category…", catNameFa: "Category name (Persian)", catNameEn: "English name (optional)",
-      sizeType: "Size type", szTop: "S M L XL 2XL 3XL", szPants: "35 to 45", szOne: "One size", addCat: "Add category", copyLink: "Copy auto sign-in link",
+      sellHint: "Tap a size to take one off the count", cover: "Main photo", szLetters: "Letters S M L XL 2XL 3XL", thousand: "thousand", million: "million", billion: "billion", newCat: "＋ New category…", catNameFa: "Category name (Persian)", catNameEn: "English name (optional)",
+      sizeType: "Size type", szTop: "S M L XL 2XL 3XL", szPants: "Numbers 30 to 38", szOne: "One size", addCat: "Add category", copyLink: "Copy auto sign-in link",
       linkCopied: "Sign-in link copied. Keep it private: anyone with it can change the inventory.",
       photoHint: "You can pick several photos at once. Tap ★ to make one the main photo.", tagline: "Menswear · live stock", newIn: "New"
     }
@@ -82,12 +82,14 @@
   function setCustomCats(list) { (list || []).forEach(c => { if (c && c.id && !CATS.find(x => x.id === c.id)) CATS.push(c); }); }
   function catOf(id) { return CATS.find(c => c.id === id) || { id, fa: id, en: id, sizes: "top" }; }
   function catLabel(id) { const c = catOf(id); return c[L.lang] || c.en; }
-  function sizesFor(cat) {
-    const t = catOf(cat).sizes;
+  // type: "top" (S–3XL), "pants" (30–38) or "one"; an item can override its category's type
+  function sizesFor(cat, type) {
+    const t = type || catOf(cat).sizes;
     return t === "pants" ? CFG.pantsSizes : t === "one" ? (CFG.oneSize || ["Free"]) : CFG.topSizes;
   }
   function qtyOf(p, s) { return (p.sizes && p.sizes[s] && p.sizes[s].qty) || 0; }
-  function totalQty(p) { return sizesFor(p.category).reduce((a, s) => a + qtyOf(p, s), 0); }
+  function sizesOf(p) { return sizesFor(p.category, p.sizeType); }
+  function totalQty(p) { return sizesOf(p).reduce((a, s) => a + qtyOf(p, s), 0); }
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   }
@@ -154,5 +156,5 @@ ${photo ? `<img src="../${esc(photo)}" alt="" style="max-width:280px;border-radi
 `;
   }
 
-  window.L30 = { itemPagePath, itemPageHtml, CFG, L, CATS, setCustomCats, catOf, catLabel, sizesFor, qtyOf, totalQty, esc, codeOf, thumbOf, normDigits, toast };
+  window.L30 = { itemPagePath, itemPageHtml, CFG, L, CATS, setCustomCats, catOf, catLabel, sizesFor, sizesOf, qtyOf, totalQty, esc, codeOf, thumbOf, normDigits, toast };
 })();

@@ -1,6 +1,6 @@
 /* Owner page: manage items, photos, sizes, barcodes, stock */
 (function () {
-  const { itemPagePath, itemPageHtml, CFG, L, CATS, setCustomCats, catLabel, sizesFor, qtyOf, esc, codeOf, thumbOf, normDigits, toast } = window.L30;
+  const { itemPagePath, itemPageHtml, CFG, L, CATS, setCustomCats, catOf, catLabel, sizesFor, sizesOf, qtyOf, esc, codeOf, thumbOf, normDigits, toast } = window.L30;
   const { GitHubStore, LocalStore } = window.L30Store;
   const Scanner = window.L30Scanner;
   const DEMO = !CFG.github.owner;
@@ -90,7 +90,7 @@
   /* ---------- stock with unsaved changes ---------- */
   const key = (id, s) => id + "|" + s;
   function qty(p, s) { const k = key(p.id, s); return Math.max(0, qtyOf(p, s) + (inflight[k] || 0) + (pending[k] || 0)); }
-  function total(p) { return sizesFor(p.category).reduce((a, s) => a + qty(p, s), 0); }
+  function total(p) { return sizesOf(p).reduce((a, s) => a + qty(p, s), 0); }
 
   function changeQty(id, s, delta) {
     const p = data.products.find(x => x.id === id);
@@ -154,7 +154,7 @@
     $("summary").textContent = L.num(data.products.length) + " · " + L.t("total") + ": " + L.num(units);
     $("list").innerHTML = list.map(p => {
       const ph = p.photos && p.photos[0];
-      const chips = sizesFor(p.category).map(s => {
+      const chips = sizesOf(p).map(s => {
         const n = qty(p, s);
         return `<span class="qc ${n === 0 ? "zero" : n <= 1 ? "low" : ""}"><button data-d="-1" data-id="${esc(p.id)}" data-s="${esc(s)}">−</button><span>${esc(s)}: <b>${n}</b></span><button data-d="1" data-id="${esc(p.id)}" data-s="${esc(s)}">+</button></span>`;
       }).join("");
@@ -208,12 +208,13 @@
       removed: [],
       sizes: JSON.parse(JSON.stringify((p && p.sizes) || {}))
     };
-    if (p) sizesFor(p.category).forEach(s => { ed.sizes[s] = ed.sizes[s] || { qty: 0, barcode: "" }; ed.sizes[s].qty = qty(p, s); });
+    if (p) sizesOf(p).forEach(s => { ed.sizes[s] = ed.sizes[s] || { qty: 0, barcode: "" }; ed.sizes[s].qty = qty(p, s); });
     $("eTitle").textContent = p ? L.t("edit") + " · " + codeOf(p) : L.t("add");
     $("eName").value = p ? p.name : "";
     fillCats();
     $("eCat").value = p ? p.category : (cat !== "all" ? cat : CATS[0].id);
     lastCat = $("eCat").value;
+    $("eSzType").value = (p && p.sizeType) || catOf($("eCat").value).sizes;
     $("newCat").classList.add("hidden");
     $("ePrice").value = p && p.price ? Number(p.price).toLocaleString("en-US") : "";
     priceHint();
@@ -262,7 +263,7 @@
     });
   }
   function renderSizeRows() {
-    $("eSizes").innerHTML = sizesFor($("eCat").value).map(s => {
+    $("eSizes").innerHTML = sizesFor($("eCat").value, $("eSzType").value).map(s => {
       const v = ed.sizes[s] || { qty: 0, barcode: "" };
       return `<tr data-s="${esc(s)}"><td class="s">${esc(s)}</td>
         <td class="q"><input class="in" inputmode="numeric" dir="ltr" value="${v.qty || 0}"></td>
@@ -298,8 +299,10 @@
       return;
     }
     lastCat = $("eCat").value;
+    $("eSzType").value = catOf(lastCat).sizes;
     readSizeRows(); renderSizeRows();
   };
+  $("eSzType").onchange = () => { readSizeRows(); renderSizeRows(); };
   $("ncCancel").onclick = () => $("newCat").classList.add("hidden");
   $("ncAdd").onclick = async () => {
     const fa = $("ncFa").value.trim(), en = $("ncEn").value.trim() || fa;
@@ -315,7 +318,7 @@
       } catch (e) { toast(L.t("saveError")); $("ncAdd").disabled = false; return; }
       $("ncAdd").disabled = false;
     }
-    fillCats(); $("eCat").value = id; lastCat = id;
+    fillCats(); $("eCat").value = id; lastCat = id; $("eSzType").value = catOf(id).sizes;
     $("newCat").classList.add("hidden");
     readSizeRows(); renderSizeRows(); render();
     toast(L.t("saved"));
@@ -333,7 +336,8 @@
     if (!name) return toast(L.t("nameRequired"));
     const category = $("eCat").value;
     const sizes = {};
-    sizesFor(category).forEach(s => { sizes[s] = ed.sizes[s] || { qty: 0, barcode: "" }; });
+    const sizeType = $("eSzType").value;
+    sizesFor(category, sizeType).forEach(s => { sizes[s] = ed.sizes[s] || { qty: 0, barcode: "" }; });
     // warn about a barcode already used by another item
     for (const s in sizes) {
       const bc = sizes[s].barcode;
@@ -353,7 +357,7 @@
         ph.path = path; photos.push(path);
       }
       const fields = {
-        name, category, photos, sizes,
+        name, category, photos, sizes, sizeType,
         price: parseInt(normDigits($("ePrice").value).replace(/[^\d]/g, ""), 10) || 0,
         description: $("eDesc").value.trim(),
         hidden: $("eHidden").checked
@@ -421,7 +425,7 @@
     const ph = p.photos && p.photos[0];
     $("sellHead").innerHTML = `${ph ? imgTag(thumbOf(ph), 'style="width:56px;height:70px;object-fit:cover;border-radius:10px"') : ""}
       <div><b>${esc(p.name)}</b><div class="status">${esc(codeOf(p))} · ${esc(catLabel(p.category))}</div></div>`;
-    $("sellSizes").innerHTML = sizesFor(p.category).map(s => {
+    $("sellSizes").innerHTML = sizesOf(p).map(s => {
       const n = qty(p, s);
       return `<button data-s="${esc(s)}" ${n ? "" : "disabled"}><b>${esc(s)}</b><small>${L.num(n)}</small></button>`;
     }).join("");
@@ -444,7 +448,7 @@
 
   function findByBarcode(code) {
     const out = [];
-    data.products.forEach(p => sizesFor(p.category).forEach(s => {
+    data.products.forEach(p => sizesOf(p).forEach(s => {
       const v = p.sizes && p.sizes[s];
       if (v && v.barcode && String(v.barcode) === code) out.push({ p, s });
     }));
@@ -514,7 +518,7 @@
     if (!opts) return;
     const fill = () => {
       const p = data.products.find(x => x.id === $("asP").value);
-      $("asS").innerHTML = sizesFor(p.category).map(s => `<option>${esc(s)}</option>`).join("");
+      $("asS").innerHTML = sizesOf(p).map(s => `<option>${esc(s)}</option>`).join("");
     };
     $("asP").onchange = fill; fill();
   }

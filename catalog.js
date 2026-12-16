@@ -1,6 +1,6 @@
 /* Public catalog page */
 (function () {
-  const { CFG, L, CATS, setCustomCats, catLabel, sizesFor, qtyOf, totalQty, esc, codeOf, thumbOf, normDigits, toast } = window.L30;
+  const { CFG, L, CATS, setCustomCats, catLabel, sizesFor, sizesOf, qtyOf, totalQty, esc, codeOf, thumbOf, normDigits, toast } = window.L30;
   const DEMO = !CFG.github.owner;
   const IG = "https://ig.me/m/" + encodeURIComponent(CFG.instagram);
   const $ = id => document.getElementById(id);
@@ -39,7 +39,8 @@
     const used = CATS.filter(c => products.some(p => p.category === c.id));
     $("cats").innerHTML = `<button class="chip ${cat === "all" ? "on" : ""}" data-c="all">${esc(L.t("all"))}</button>` +
       used.map(c => `<button class="chip ${cat === c.id ? "on" : ""}" data-c="${esc(c.id)}">${esc(catLabel(c.id))}</button>`).join("");
-    const list = cat === "all" ? [] : sizesFor(cat);
+    const inCat = products.filter(p => p.category === cat);
+    const list = cat === "all" ? [] : [...CFG.topSizes, ...CFG.pantsSizes, ...(CFG.oneSize || [])].filter(s => inCat.some(p => sizesOf(p).includes(s)));
     $("sizes").innerHTML = list.map(s => `<button class="chip ${size === s ? "on" : ""}" data-s="${esc(s)}" dir="ltr">${esc(s)}</button>`).join("");
     $("sizes").classList.toggle("hidden", list.length < 2);
   }
@@ -56,7 +57,7 @@
     list.sort((a, b) => (totalQty(b) > 0) - (totalQty(a) > 0) || (b.createdAt || 0) - (a.createdAt || 0));
     $("grid").innerHTML = list.map(p => {
       const tot = totalQty(p);
-      const sz = sizesFor(p.category).map(s => {
+      const sz = sizesOf(p).map(s => {
         const n = qtyOf(p, s);
         return `<span class="${n ? "" : "no"}">${esc(s)}${n ? " · <b>" + L.num(n) + "</b>" : ""}</span>`;
       }).join("");
@@ -92,7 +93,7 @@
   }
 
   function renderSizes() {
-    $("dSizes").innerHTML = sizesFor(current.category).map(s => {
+    $("dSizes").innerHTML = sizesOf(current).map(s => {
       const n = qtyOf(current, s);
       return `<button data-s="${esc(s)}" class="${pickedSize === s ? "on" : ""}" ${n ? "" : "disabled"}>${esc(s)}<small>${n ? L.num(n) + " " + esc(L.t("left")) : esc(L.t("soldOut"))}</small></button>`;
     }).join("");

@@ -14,7 +14,7 @@ window.L30_CONFIG = {
     branch: "main"
   },
 
-  // Categories. "sizes" picks the size list: "top" (S–3XL), "pants" (35–45) or "one" (one size).
+  // Categories. "sizes" picks the size list: "top" (S–3XL), "pants" (30–38) or "one" (one size).
   // You can add, rename or reorder these. Don't change an "id" once items use it.
   categories: [
     { id: "tshirt",     fa: "تی‌شرت",        en: "T-shirts",     sizes: "top" },
@@ -35,5 +35,5 @@ window.L30_CONFIG = {
 
   topSizes: ["S", "M", "L", "XL", "2XL", "3XL"],
   oneSize: ["Free"],
-  pantsSizes: ["35", "36", "37", "38", "39", "40", "41", "42", "43", "44", "45"]
+  pantsSizes: ["30", "31", "32", "33", "34", "35", "36", "37", "38"]
 };
