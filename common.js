@@ -26,7 +26,8 @@
       assign: "ثبت بارکد", lowStock: "کم‌موجود", pending: "تغییرات در صف ذخیره",
       catalogNote: "کاتالوگ عمومی معمولاً ظرف ۱ تا ۲ دقیقه به‌روز می‌شود",
       sell: "فروش", sellTitle: "کدام سایز فروخته شد؟", soldOne: "۱ عدد فروخته شد", undo: "برگشت",
-      sellHint: "روی سایز بزنید تا یک عدد کم شود", cover: "عکس اصلی",
+      sellHint: "روی سایز بزنید تا یک عدد کم شود", cover: "عکس اصلی", copyLink: "کپی لینک ورود خودکار",
+      linkCopied: "لینک ورود کپی شد. فقط برای خودتان نگه دارید؛ هر کس آن را داشته باشد می‌تواند انبار را تغییر دهد.",
       photoHint: "می‌توانید چند عکس را با هم انتخاب کنید. روی ★ بزنید تا عکس اصلی شود.", tagline: "پوشاک مردانه · موجودی لحظه‌ای", newIn: "جدید"
     },
     en: {
@@ -51,7 +52,8 @@
       assign: "Assign barcode", lowStock: "Low stock", pending: "Changes waiting to save",
       catalogNote: "The public catalog usually updates within 1–2 minutes",
       sell: "Sell", sellTitle: "Which size was sold?", soldOne: "Sold 1", undo: "Undo",
-      sellHint: "Tap a size to take one off the count", cover: "Main photo",
+      sellHint: "Tap a size to take one off the count", cover: "Main photo", copyLink: "Copy auto sign-in link",
+      linkCopied: "Sign-in link copied. Keep it private: anyone with it can change the inventory.",
       photoHint: "You can pick several photos at once. Tap ★ to make one the main photo.", tagline: "Menswear · live stock", newIn: "New"
     }
   };

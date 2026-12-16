@@ -17,13 +17,38 @@
     $("shop").textContent = CFG.shopName; $("loginTitle").textContent = CFG.shopName;
     $("cur").textContent = CFG.currency[L.lang];
     if (DEMO) { store = new LocalStore(); return enter(); }
-    const tok = localStorage.getItem("l30_token");
+    // a personal sign-in link (admin.html#k=KEY) signs in and remembers the key
+    const m = location.hash.match(/[#&]k=([^&]+)/);
+    if (m) { saveToken(decodeURIComponent(m[1])); history.replaceState(null, "", location.pathname); }
+    if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+    const tok = loadToken();
     if (tok) {
       store = new GitHubStore(CFG.github, tok);
       try { await store.checkAccess(); return enter(); }
-      catch (e) { if (e.status === 401 || e.status === 403 || e.status === 404) localStorage.removeItem("l30_token"); else return enter(); }
+      catch (e) {
+        // only forget the key if GitHub says it's wrong; slow or blocked connections keep it
+        if (e.status === 401) clearToken(); else return enter();
+      }
     }
     $("loginView").classList.remove("hidden");
+  }
+
+  function saveToken(t) {
+    try { localStorage.setItem("l30_token", t); } catch (e) {}
+    document.cookie = "l30_token=" + encodeURIComponent(t) + "; max-age=31536000; path=/; SameSite=Strict; Secure";
+  }
+  function loadToken() {
+    let t = null;
+    try { t = localStorage.getItem("l30_token"); } catch (e) {}
+    if (!t) {
+      const c = document.cookie.match(/(?:^|; )l30_token=([^;]+)/);
+      if (c) { t = decodeURIComponent(c[1]); try { localStorage.setItem("l30_token", t); } catch (e) {} }
+    }
+    return t;
+  }
+  function clearToken() {
+    try { localStorage.removeItem("l30_token"); } catch (e) {}
+    document.cookie = "l30_token=; max-age=0; path=/; Secure";
   }
 
   $("loginBtn").onclick = async () => {
@@ -33,18 +58,23 @@
     store = new GitHubStore(CFG.github, tok);
     try {
       await store.checkAccess();
-      localStorage.setItem("l30_token", tok);
+      saveToken(tok);
       $("loginView").classList.add("hidden");
       enter();
     } catch (e) { $("loginErr").textContent = L.t("badToken") + " (" + (e.status || e.message) + ")"; }
     $("loginBtn").disabled = false;
   };
   $("loginLang").onclick = () => { L.toggle(); $("loginLang").textContent = L.lang === "fa" ? "English" : "فارسی"; };
-  $("logoutBtn").onclick = () => { localStorage.removeItem("l30_token"); location.reload(); };
+  $("logoutBtn").onclick = () => { if (confirm(L.t("logout") + "?")) { clearToken(); location.reload(); } };
+  $("linkBtn").onclick = () => {
+    const link = location.origin + location.pathname + "#k=" + encodeURIComponent(loadToken() || "");
+    if (navigator.clipboard) navigator.clipboard.writeText(link).then(() => toast(L.t("linkCopied"), 5000));
+  };
 
   async function enter() {
     $("appView").classList.remove("hidden");
     $("demoBanner").classList.toggle("hidden", !DEMO);
+    $("linkBtn").classList.toggle("hidden", DEMO);
     setLangBtn();
     await refresh();
   }

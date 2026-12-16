@@ -6,8 +6,14 @@
 <title>Inventory · L30 Mod</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0a1a33">
-<link rel="icon" href="data:,">
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="icon" href="logo.webp">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="L30 انبار">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
 
@@ -43,7 +49,9 @@
     </div>
     <div class="list" id="list"></div>
     <div class="empty hidden" id="empty"></div>
-    <p style="text-align:center;margin-top:30px"><button class="btn" id="logoutBtn" data-i18n="logout"></button></p>
+    <p style="text-align:center;margin-top:30px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+      <button class="btn" id="linkBtn">🔗 <span data-i18n="copyLink"></span></button>
+      <button class="btn" id="logoutBtn" data-i18n="logout"></button></p>
   </main>
 </section>
 
@@ -111,10 +119,10 @@
   </div>
 </div>
 
-<script src="config.js?v=5"></script>
-<script src="common.js?v=5"></script>
-<script src="store.js?v=5"></script>
-<script src="scanner.js?v=5"></script>
-<script src="admin.js?v=5"></script>
+<script src="config.js?v=6"></script>
+<script src="common.js?v=6"></script>
+<script src="store.js?v=6"></script>
+<script src="scanner.js?v=6"></script>
+<script src="admin.js?v=6"></script>
 </body>
 </html>
