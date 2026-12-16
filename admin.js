@@ -1,6 +1,6 @@
 /* Owner page: manage items, photos, sizes, barcodes, stock */
 (function () {
-  const { CFG, L, CATS, catLabel, sizesFor, qtyOf, esc, codeOf, thumbOf, normDigits, toast } = window.L30;
+  const { CFG, L, CATS, setCustomCats, catLabel, sizesFor, qtyOf, esc, codeOf, thumbOf, normDigits, toast } = window.L30;
   const { GitHubStore, LocalStore } = window.L30Store;
   const Scanner = window.L30Scanner;
   const DEMO = !CFG.github.owner;
@@ -141,6 +141,7 @@
 
   /* ---------- list ---------- */
   function render() {
+    setCustomCats(data.categories);
     const used = CATS.filter(c => data.products.some(p => p.category === c.id));
     $("cats").innerHTML = `<button class="chip ${cat === "all" ? "on" : ""}" data-c="all">${esc(L.t("all"))}</button>` +
       used.map(c => `<button class="chip ${cat === c.id ? "on" : ""}" data-c="${esc(c.id)}">${esc(catLabel(c.id))}</button>`).join("");
@@ -210,8 +211,10 @@
     if (p) sizesFor(p.category).forEach(s => { ed.sizes[s] = ed.sizes[s] || { qty: 0, barcode: "" }; ed.sizes[s].qty = qty(p, s); });
     $("eTitle").textContent = p ? L.t("edit") + " · " + codeOf(p) : L.t("add");
     $("eName").value = p ? p.name : "";
-    $("eCat").innerHTML = CATS.map(c => `<option value="${esc(c.id)}">${esc(catLabel(c.id))}</option>`).join("");
+    fillCats();
     $("eCat").value = p ? p.category : (cat !== "all" ? cat : CATS[0].id);
+    lastCat = $("eCat").value;
+    $("newCat").classList.add("hidden");
     $("ePrice").value = p && p.price ? p.price : "";
     $("eDesc").value = p ? p.description || "" : "";
     $("eHidden").checked = !!(p && p.hidden);
@@ -265,7 +268,41 @@
         <td class="b"><div class="row" style="gap:6px"><input class="in" dir="ltr" value="${esc(v.barcode || "")}"><button type="button" class="icon" data-scanfor="${esc(s)}">▦</button></div></td></tr>`;
     }).join("");
   }
-  $("eCat").onchange = () => { readSizeRows(); renderSizeRows(); };
+  let lastCat = null;
+  function fillCats() {
+    $("eCat").innerHTML = CATS.map(c => `<option value="${esc(c.id)}">${esc(catLabel(c.id))}</option>`).join("")
+      + `<option value="__new">${esc(L.t("newCat"))}</option>`;
+  }
+  $("eCat").onchange = () => {
+    if ($("eCat").value === "__new") {
+      $("eCat").value = lastCat;
+      $("ncFa").value = ""; $("ncEn").value = ""; $("ncSizes").value = "top";
+      $("newCat").classList.remove("hidden"); $("ncFa").focus();
+      return;
+    }
+    lastCat = $("eCat").value;
+    readSizeRows(); renderSizeRows();
+  };
+  $("ncCancel").onclick = () => $("newCat").classList.add("hidden");
+  $("ncAdd").onclick = async () => {
+    const fa = $("ncFa").value.trim(), en = $("ncEn").value.trim() || fa;
+    if (!fa) return toast(L.t("nameRequired"));
+    const existing = CATS.find(c => c.fa === fa || c.en.toLowerCase() === en.toLowerCase());
+    let id = existing && existing.id;
+    if (!id) {
+      const c = { id: "c" + Date.now().toString(36), fa, en, sizes: $("ncSizes").value };
+      $("ncAdd").disabled = true;
+      try {
+        data = await store.update(d => { d.categories = d.categories || []; d.categories.push(c); }, "Add category " + en);
+        setCustomCats(data.categories); id = c.id;
+      } catch (e) { toast(L.t("saveError")); $("ncAdd").disabled = false; return; }
+      $("ncAdd").disabled = false;
+    }
+    fillCats(); $("eCat").value = id; lastCat = id;
+    $("newCat").classList.add("hidden");
+    readSizeRows(); renderSizeRows(); render();
+    toast(L.t("saved"));
+  };
   $("eSizes").onclick = e => {
     const b = e.target.closest("[data-scanfor]");
     if (!b) return;

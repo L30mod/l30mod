@@ -26,7 +26,8 @@
       assign: "ثبت بارکد", lowStock: "کم‌موجود", pending: "تغییرات در صف ذخیره",
       catalogNote: "کاتالوگ عمومی معمولاً ظرف ۱ تا ۲ دقیقه به‌روز می‌شود",
       sell: "فروش", sellTitle: "کدام سایز فروخته شد؟", soldOne: "۱ عدد فروخته شد", undo: "برگشت",
-      sellHint: "روی سایز بزنید تا یک عدد کم شود", cover: "عکس اصلی", copyLink: "کپی لینک ورود خودکار",
+      sellHint: "روی سایز بزنید تا یک عدد کم شود", cover: "عکس اصلی", newCat: "＋ دسته جدید…", catNameFa: "نام دسته (فارسی)", catNameEn: "نام انگلیسی (اختیاری)",
+      sizeType: "نوع سایز", szTop: "S M L XL 2XL 3XL", szPants: "۳۵ تا ۴۵", szOne: "تک سایز", addCat: "افزودن دسته", copyLink: "کپی لینک ورود خودکار",
       linkCopied: "لینک ورود کپی شد. فقط برای خودتان نگه دارید؛ هر کس آن را داشته باشد می‌تواند انبار را تغییر دهد.",
       photoHint: "می‌توانید چند عکس را با هم انتخاب کنید. روی ★ بزنید تا عکس اصلی شود.", tagline: "پوشاک مردانه · موجودی لحظه‌ای", newIn: "جدید"
     },
@@ -52,7 +53,8 @@
       assign: "Assign barcode", lowStock: "Low stock", pending: "Changes waiting to save",
       catalogNote: "The public catalog usually updates within 1–2 minutes",
       sell: "Sell", sellTitle: "Which size was sold?", soldOne: "Sold 1", undo: "Undo",
-      sellHint: "Tap a size to take one off the count", cover: "Main photo", copyLink: "Copy auto sign-in link",
+      sellHint: "Tap a size to take one off the count", cover: "Main photo", newCat: "＋ New category…", catNameFa: "Category name (Persian)", catNameEn: "English name (optional)",
+      sizeType: "Size type", szTop: "S M L XL 2XL 3XL", szPants: "35 to 45", szOne: "One size", addCat: "Add category", copyLink: "Copy auto sign-in link",
       linkCopied: "Sign-in link copied. Keep it private: anyone with it can change the inventory.",
       photoHint: "You can pick several photos at once. Tap ★ to make one the main photo.", tagline: "Menswear · live stock", newIn: "New"
     }
@@ -74,6 +76,8 @@
   };
 
   const CATS = CFG.categories || [{ id: "top", fa: "بالاتنه", en: "Tops", sizes: "top" }, { id: "pants", fa: "شلوار", en: "Pants", sizes: "pants" }];
+  // categories the owner added from the app are stored with the inventory data
+  function setCustomCats(list) { (list || []).forEach(c => { if (c && c.id && !CATS.find(x => x.id === c.id)) CATS.push(c); }); }
   function catOf(id) { return CATS.find(c => c.id === id) || { id, fa: id, en: id, sizes: "top" }; }
   function catLabel(id) { const c = catOf(id); return c[L.lang] || c.en; }
   function sizesFor(cat) {
@@ -119,5 +123,5 @@
     img.src = CFG.logo;
   });
 
-  window.L30 = { CFG, L, CATS, catOf, catLabel, sizesFor, qtyOf, totalQty, esc, codeOf, thumbOf, normDigits, toast };
+  window.L30 = { CFG, L, CATS, setCustomCats, catOf, catLabel, sizesFor, qtyOf, totalQty, esc, codeOf, thumbOf, normDigits, toast };
 })();

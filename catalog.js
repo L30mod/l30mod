@@ -1,6 +1,6 @@
 /* Public catalog page */
 (function () {
-  const { CFG, L, CATS, catLabel, sizesFor, qtyOf, totalQty, esc, codeOf, thumbOf, normDigits, toast } = window.L30;
+  const { CFG, L, CATS, setCustomCats, catLabel, sizesFor, qtyOf, totalQty, esc, codeOf, thumbOf, normDigits, toast } = window.L30;
   const DEMO = !CFG.github.owner;
   const IG = "https://ig.me/m/" + encodeURIComponent(CFG.instagram);
   const $ = id => document.getElementById(id);
@@ -25,6 +25,7 @@
         if (!r.ok) throw new Error(r.status);
         data = await r.json();
       }
+      setCustomCats(data.categories);
       products = (data.products || []).filter(p => !p.hidden);
       render();
     } catch (e) {

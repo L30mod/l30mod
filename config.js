@@ -27,6 +27,7 @@ window.L30_CONFIG = {
     { id: "jacket",     fa: "کاپشن و کت",    en: "Jackets",      sizes: "top" },
     { id: "pants",      fa: "شلوار بلند",    en: "Long pants",   sizes: "pants" },
     { id: "jeans",      fa: "شلوار جین",     en: "Jeans",        sizes: "pants" },
+    { id: "jogger",     fa: "جاگر",          en: "Joggers",      sizes: "pants" },
     { id: "shorts",     fa: "شلوارک",        en: "Shorts",       sizes: "pants" },
     { id: "accessory",  fa: "اکسسوری",       en: "Accessories",  sizes: "one" },
     { id: "top",        fa: "سایر بالاتنه",  en: "Other tops",   sizes: "top" }

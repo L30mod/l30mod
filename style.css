@@ -126,3 +126,4 @@ table.st td.q{width:92px}
 .brandwrap{display:flex;align-items:center;gap:10px;margin-inline-end:auto;min-width:0}
 .brandwrap .brand{margin-inline-end:0}
 header.top .chip.on{background:#fff;color:var(--acc)}
+.newcat{background:#f8f3e8;border:1.5px solid var(--gold);border-radius:14px;padding:12px;margin:-4px 0 14px}

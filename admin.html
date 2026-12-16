@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="L30 انبار">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
 
@@ -75,6 +75,13 @@
         <label class="f" style="flex:1"><span><span data-i18n="price"></span> (<span id="cur"></span>)</span>
           <input class="in" id="ePrice" inputmode="numeric" dir="ltr"></label>
       </div>
+      <div class="newcat hidden" id="newCat">
+        <label class="f"><span data-i18n="catNameFa"></span><input class="in" id="ncFa" placeholder="جاگر"></label>
+        <label class="f"><span data-i18n="catNameEn"></span><input class="in" id="ncEn" dir="ltr" placeholder="Joggers"></label>
+        <label class="f"><span data-i18n="sizeType"></span>
+          <select class="in" id="ncSizes"><option value="top" data-i18n="szTop"></option><option value="pants" data-i18n="szPants"></option><option value="one" data-i18n="szOne"></option></select></label>
+        <div class="row"><button type="button" class="btn gold" id="ncAdd" style="flex:1;justify-content:center" data-i18n="addCat"></button><button type="button" class="btn" id="ncCancel" data-i18n="cancel"></button></div>
+      </div>
       <label class="f"><span data-i18n="description"></span><textarea class="in" id="eDesc" rows="2"></textarea></label>
       <table class="st">
         <thead><tr><th data-i18n="size"></th><th data-i18n="qty"></th><th data-i18n="barcode"></th></tr></thead>
@@ -119,10 +126,10 @@
   </div>
 </div>
 
-<script src="config.js?v=6"></script>
-<script src="common.js?v=6"></script>
-<script src="store.js?v=6"></script>
-<script src="scanner.js?v=6"></script>
-<script src="admin.js?v=6"></script>
+<script src="config.js?v=7"></script>
+<script src="common.js?v=7"></script>
+<script src="store.js?v=7"></script>
+<script src="scanner.js?v=7"></script>
+<script src="admin.js?v=7"></script>
 </body>
 </html>
