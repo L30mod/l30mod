@@ -14,7 +14,7 @@ Two pages, no server, free hosting on GitHub Pages (GitHub is fully available in
 2. **Create a public repository**, for example `l30mod`, and upload every file in this folder, keeping the folders (`data/`, `images/`, `vendor/`).
    The repository has to be public for free GitHub Pages. Only the catalog data and photos are in it. The access key is never stored there.
 3. **Turn on the website**: repository → Settings → Pages → "Deploy from a branch" → branch `main`, folder `/ (root)` → Save.
-   After a minute the site is at `https://arbita90.github.io/l30mod/`.
+   After a minute the site is at `https://l30mode.github.io/l30mod/`.
 4. **Edit `config.js`** in the repository and fill in `owner` (your GitHub username) and `repo` (`l30mod`).
    Until those are filled in, the owner page runs in demo mode and saves only on that phone.
 5. **Make an access key for the owner page**: github.com → Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token.
@@ -22,8 +22,8 @@ Two pages, no server, free hosting on GitHub Pages (GitHub is fully available in
    - Permissions → Repository permissions → **Contents: Read and write**
    - Expiration: the longest allowed (set a reminder to renew it)
    Copy the key (starts with `github_pat_`).
-6. **On the owner's phone**, open `https://arbita90.github.io/l30mod/admin.html`, paste the key, sign in, then use "Add to Home Screen" so it opens like an app. The key stays on that phone only.
-7. **Instagram bio**: put `https://arbita90.github.io/l30mod/` as the link.
+6. **On the owner's phone**, open `https://l30mode.github.io/l30mod/admin.html`, paste the key, sign in, then use "Add to Home Screen" so it opens like an app. The key stays on that phone only.
+7. **Instagram bio**: put `https://l30mode.github.io/l30mod/` as the link.
 
 ## Good to know
 
