@@ -9,7 +9,7 @@ window.L30_CONFIG = {
   // Where the data lives. Fill in after creating the GitHub repository.
   // Leave owner empty to run in demo mode (data stays on this phone only).
   github: {
-    owner: "l30mode",          // GitHub username that owns the repository
+    owner: "L30mod" ,          // GitHub username that owns the repository
     repo: "l30mod",             // repository name
     branch: "main"
   },
